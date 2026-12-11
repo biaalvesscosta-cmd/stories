@@ -2095,8 +2095,8 @@ $('dlVideo').addEventListener('click', async ()=>{
 /* ---------- Prontos: stories já montados a partir dos posts do Telegram ---------- */
 var prontoKind = null, prontoSel = null;
 const photoCache = {}, thumbCache = {};
-const GERAIS_CHAT = '-1001524651263';
-function acctOf(p){ if(p.account === 'gerais' || p.account === 'economizando') return p.account; return String(p.key||'').startsWith(GERAIS_CHAT + '_') ? 'gerais' : 'economizando'; }
+const GERAIS_CHAT = '-1001524651263', ECON_CHAT = '-1001283210985'; /* Femininas, Infantis e outros canais saem no modelo dos Gerais */
+function acctOf(p){ if(p.account === 'gerais' || p.account === 'economizando') return p.account; return String(p.key||'').startsWith(ECON_CHAT + '_') ? 'economizando' : 'gerais'; }
 function EM(){ return S.mode === 'prontos' ? (prontoKind || 'produto') : S.mode; }
 function postPhoto(p){
   if(!p.photo && !p.photo_b64) return Promise.resolve(null);
