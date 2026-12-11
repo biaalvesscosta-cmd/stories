@@ -2208,9 +2208,12 @@ function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + String
 function filaState(){ let st = null; try{ st = JSON.parse(localStorage.getItem(FILA_KEY) || 'null'); }catch(e){}
   if(!st || st.day !== todayStr()) st = {day: todayStr(), marks: {}}; return st; }
 function filaMark(key, v){ const st = filaState(); if(v) st.marks[key] = v; else delete st.marks[key]; try{ localStorage.setItem(FILA_KEY, JSON.stringify(st)); }catch(e){} renderFila(); }
-function isCouponPost(t){ const s = t || ''; let price = ''; try{ price = parse(s).newp; }catch(e){}
+function isCouponPost(t){ const s = t || '';
   if((s.match(/🎟/g) || []).length > 1) return true;
-  return !price && /cupo[mn]s?/i.test(s); }
+  const hasPor = /\bpor\s*:?\s*R\$/i.test(s);
+  if(!hasPor && /cupo[mn]s?\s+de\s+desconto|salve\s+seu\s+cupom|novos?\s+cupo[mn]s?/i.test(s)) return true;
+  let price = ''; try{ price = parse(s).newp; }catch(e){}
+  return !hasPor && !price && /cupo[mn]s?/i.test(s); }
 function storeFrom(t){ const st = STORES.find(x=>x[0].test(t||'')); return st ? st[1] : ''; }
 async function loadFila(){
   try{
@@ -2284,8 +2287,8 @@ $('filaAcc').addEventListener('click', e=>{ const b = e.target.closest('.tpl'); 
   try{ localStorage.setItem('storygen-fila-acc', filaAcc); }catch(e2){} syncFilaAcc(); prontoSel = null; renderFila();
   const st = filaState(); const first = filaVisible().find(p=>!st.marks[p.key]); if(first && S.mode === 'prontos') selectPronto(first); });
 syncFilaAcc();
-loadFila();
-setInterval(()=>{ if(!GH || !document.hidden) loadFila(); }, GH ? 90 * 1000 : 5 * 60 * 1000);
+if(!GH){ const pb = document.querySelector('.mode[data-mode=prontos]'); if(pb) pb.remove(); document.querySelector('.modes').style.gridTemplateColumns = 'repeat(4,1fr)'; if(S.mode === 'prontos'){ S.mode = 'produto'; syncMode(); render(); } }
+if(GH){ loadFila(); setInterval(()=>{ if(!document.hidden) loadFila(); }, 90 * 1000); }
 document.addEventListener('visibilitychange', ()=>{ if(GH && !document.hidden) loadFila(); });
 
 $('dlgClose').addEventListener('click', ()=>$('dlg').close());
