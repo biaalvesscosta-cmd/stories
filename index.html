@@ -459,6 +459,7 @@ function money(s){
   if(rm && !/R\$/.test(s)) return 'R$ ' + fmtNum(rm[1]);
   let m = s.match(/R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)/i);
   if(!m) m = s.match(/(?:\bpor\b|\bde\b|apenas|só)\s*:?\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d{1,3}(?:\.\d{3})+)/i);
+  if(!m){ const pm = s.match(/^\W*(?:por|de)\s*:?\s*(\d{2,6})(?:,\d{2})?\b(?!\s*(?:x|%|gb|tb|mb|w|hz|mm|cm|ml|l|kg|g)\b)/i); if(pm) return 'R$ ' + fmtNum(pm[1]); }
   return m ? 'R$ ' + m[1] : '';
 }
 function parse(text){
@@ -2210,7 +2211,7 @@ function filaState(){ let st = null; try{ st = JSON.parse(localStorage.getItem(F
 function filaMark(key, v){ const st = filaState(); if(v) st.marks[key] = v; else delete st.marks[key]; try{ localStorage.setItem(FILA_KEY, JSON.stringify(st)); }catch(e){} renderFila(); }
 function isCouponPost(t){ const s = t || '';
   if((s.match(/🎟/g) || []).length > 1) return true;
-  const hasPor = /\bpor\s*:?\s*R\$/i.test(s);
+  const hasPor = /\bpor\s*:?\s*(R\$\s*)?\d/i.test(s);
   if(!hasPor && /cupo[mn]s?\s+de\s+desconto|salve\s+seu\s+cupom|novos?\s+cupo[mn]s?/i.test(s)) return true;
   let price = ''; try{ price = parse(s).newp; }catch(e){}
   return !hasPor && !price && /cupo[mn]s?/i.test(s); }
