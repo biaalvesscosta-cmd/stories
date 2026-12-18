@@ -477,6 +477,8 @@ function parse(text){
     const c = clean(l);
     if(/(apenas|somente|s[oó]|exclusivo)\s+(pelo|no|via|para)?\s*(app|aplicativo)/i.test(c) && c.length < 40){ appOnly = true; continue; }
     const isNote = /^\s*-{2,}|^\s*(obs|aten[cç][aã]o|aviso)\b|aparece n[ao] (finaliza|carrinho)|no carrinho|na finaliza/i.test(l);
+    const isInfo = /recorr[eê]ncia|cancele quando quiser|quantidade m[ií]nima|compra m[ií]nima|pedido m[ií]nimo|m[ií]nimo de \d|\blimite (de|por)\b|estoque limitado|unidades limitadas|leve \d+.{0,20}pague|programe e poupe|v[aá]lido at[eé]|\bselecione\b|ative o cupom|resgate o cupom|aplique o cupom|primeira compra|novos usu[aá]rios|use o (pix|cart[aã]o)/i.test(c);
+    if(isInfo && !/cupo[mn]\s*:/i.test(c) && !/\bpor\b\s*:?\s*(R\$\s*)?\d/i.test(c) && c.length < 140){ notes.push(c.replace(/^[-–—•\s]+/,'')); continue; }
     if(isNote && !/cupo[mn]/i.test(c)){ notes.push(c.replace(/^[-–—\s]+/,'').replace(/^(obs|aviso)\s*:?\s*/i,'')); continue; }
     if(/R\$/.test(c) || /\d\s*(reais|real)\b/i.test(c) || (/\b(por|de)\b\s*:?\s*\d/i.test(c) && money(c))){
       const v = money(c);
@@ -493,7 +495,7 @@ function parse(text){
     }
   }
   out.specs = specs.slice(0,6).map(tidyCaps).join('\n');
-  out.note = tidyCaps(notes.join(' '));
+  out.note = notes.map(n=>tidyCaps(n).replace(/[.;,\s]+$/,'')).join(' · ');
   if(pix && !out.inst) out.inst = 'no Pix';
   if(appOnly) out.inst = out.inst ? out.inst + ' · só no app' : 'Só no app';
   const num = p => parseFloat(p.replace(/[R$\s.]/g,'').replace(',','.'))||0;
